@@ -2,80 +2,590 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>📱 Mobile Demand Prediction</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Demand Prediction | Tech Analysis</title>
   <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #f0f8ff;
-      max-width: 600px;
-      margin: 50px auto;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-      color: #333;
-    }
-    h1 {
-      color: #007acc;
-      text-align: center;
-      margin-bottom: 30px;
-    }
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: 600;
-    }
-    input[type=number] {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      margin-top: 5px;
-      font-size: 16px;
+    * {
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
     }
-    input[type=submit] {
-      margin-top: 30px;
-      background-color: #007acc;
-      color: white;
-      font-size: 18px;
-      font-weight: 600;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-      transition: background-color 0.3s ease;
+
+    body {
+      font-family: 'Inter', 'Courier New', monospace;
+      background: #0a0e27;
+      background-image: 
+        linear-gradient(0deg, transparent 24%, rgba(0, 255, 200, 0.05) 25%, rgba(0, 255, 200, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 200, 0.05) 75%, rgba(0, 255, 200, 0.05) 76%, transparent 77%, transparent),
+        linear-gradient(90deg, transparent 24%, rgba(0, 255, 200, 0.05) 25%, rgba(0, 255, 200, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 200, 0.05) 75%, rgba(0, 255, 200, 0.05) 76%, transparent 77%, transparent);
+      background-size: 60px 60px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #e0e0e0;
     }
-    input[type=submit]:hover {
-      background-color: #005fa3;
+
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: glitch 0.3s ease-in-out;
+    }
+
+    @keyframes glitch {
+      0% {
+        text-shadow: -2px 0 #00ffcc, 2px 0 #ff006b;
+      }
+      50% {
+        text-shadow: -2px 0 #ff006b, 2px 0 #00ffcc;
+      }
+      100% {
+        text-shadow: -2px 0 #00ffcc, 2px 0 #ff006b;
+      }
+    }
+
+    .header h1 {
+      font-size: 48px;
+      font-weight: 900;
+      color: #00ffcc;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+      font-family: 'Courier New', monospace;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    .spec-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .stat-box {
+      background: rgba(0, 255, 204, 0.05);
+      border: 2px solid #00ffcc;
+      padding: 15px;
+      border-radius: 0;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 0 20px rgba(0, 255, 204, 0.1);
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stat-box:hover {
+      box-shadow: inset 0 0 40px rgba(0, 255, 204, 0.3), 0 0 20px rgba(0, 255, 204, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      color: #00ffcc;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+    }
+
+    .form-container {
+      background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(20, 30, 60, 0.8) 100%);
+      border: 2px solid #1a2a4a;
+      border-top: 2px solid #00ffcc;
+      border-right: 2px solid #ff006b;
+      box-shadow: 
+        0 0 40px rgba(0, 255, 204, 0.1),
+        inset 0 0 60px rgba(0, 255, 204, 0.05),
+        0 0 20px rgba(255, 0, 107, 0.05);
+      padding: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+      animation: scan 3s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(500px); }
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .form-group {
+      display: grid;
+      gap: 10px;
+      animation: slideUp 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.2s; }
+    .form-group:nth-child(3) { animation-delay: 0.3s; }
+    .form-group:nth-child(4) { animation-delay: 0.4s; }
+    .form-group:nth-child(5) { animation-delay: 0.5s; }
+    .form-group:nth-child(6) { animation-delay: 0.6s; }
+    .form-group:nth-child(7) { animation-delay: 0.7s; }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 700;
+      color: #00ffcc;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .label-icon {
+      font-size: 18px;
+      display: inline-block;
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(10, 14, 39, 0.7);
+      border: 1px solid #1a3a4a;
+      border-left: 3px solid #00ffcc;
+      border-right: 3px solid #ff006b;
+      color: #00ffcc;
+      font-size: 16px;
+      font-family: 'Courier New', monospace;
+      transition: all 0.3s ease;
+      text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      background: rgba(0, 255, 204, 0.05);
+      border-left: 3px solid #00ffcc;
+      border-right: 3px solid #ff006b;
+      box-shadow: 
+        inset 0 0 20px rgba(0, 255, 204, 0.1),
+        0 0 20px rgba(0, 255, 204, 0.2),
+        0 0 40px rgba(255, 0, 107, 0.1);
+    }
+
+    input[type=number]::placeholder {
+      color: #444;
+    }
+
+    .input-range {
+      font-size: 10px;
+      color: #666;
+      margin-top: 6px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .submit-button {
+      grid-column: 1 / -1;
+      padding: 18px 40px;
+      background: linear-gradient(135deg, #00ffcc 0%, #00ddaa 100%);
+      color: #0a0e27;
+      font-size: 16px;
+      font-weight: 900;
+      border: 2px solid #00ffcc;
+      border-radius: 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      box-shadow: 0 10px 30px rgba(0, 255, 204, 0.3);
+      font-family: 'Courier New', monospace;
+      position: relative;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .submit-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 107, 0.3);
+      transition: left 0.5s ease;
+      z-index: 0;
+    }
+
+    .submit-button:hover::before {
+      left: 100%;
+    }
+
+    .submit-button:hover {
+      box-shadow: 
+        0 15px 40px rgba(0, 255, 204, 0.5),
+        0 0 40px rgba(255, 0, 107, 0.3);
+      transform: translateY(-3px);
+    }
+
+    .submit-button span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .output-section {
+      grid-column: 1 / -1;
+      border-top: 2px solid #1a3a4a;
+      padding-top: 30px;
+      margin-top: 20px;
+    }
+
+    .output-title {
+      font-size: 12px;
+      color: #00ffcc;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+    }
+
+    .spec-item {
+      background: rgba(0, 255, 204, 0.03);
+      border: 1px solid #1a3a4a;
+      border-left: 3px solid #ff006b;
+      padding: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .spec-item:hover {
+      background: rgba(0, 255, 204, 0.1);
+      border-left: 3px solid #00ffcc;
+      box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+    }
+
+    .spec-item-label {
+      font-size: 9px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .spec-item-value {
+      font-size: 18px;
+      color: #00ffcc;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+    }
+
+    .tech-corner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 10px;
+      color: #666;
+      font-family: 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      pointer-events: none;
+    }
+
+    .tech-corner::before {
+      content: '▮ ';
+      color: #00ffcc;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      .form-container {
+        padding: 30px;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
     }
   </style>
 </head>
 <body>
-  <h1>📱 Mobile Demand Prediction</h1>
-  <form action="/predict" method="POST">
-    <label for="battery_mah">Battery (mAh):</label>
-    <input type="number" id="battery_mah" name="battery_mah" min="1000" max="10000" required />
+  <div class="scanlines"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1>⚡ DEVICE DEMAND ANALYZER</h1>
+      <p>Professional Mobile Specification Analysis System</p>
+    </div>
 
-    <label for="advertisement_level">Advertisement Level (1-10):</label>
-    <input type="number" id="advertisement_level" name="advertisement_level" min="1" max="10" required />
+    <div class="spec-stats">
+      <div class="stat-box">
+        <div class="stat-label">Total Fields</div>
+        <div class="stat-value">7</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Analysis Type</div>
+        <div class="stat-value">ML</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Status</div>
+        <div class="stat-value">ACTIVE</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Mode</div>
+        <div class="stat-value">PREDICT</div>
+      </div>
+    </div>
 
-    <label for="Storage">Storage (GB):</label>
-    <input type="number" id="Storage" name="Storage" min="8" max="1024" required />
+    <div class="form-container">
+      <form action="/predict" method="POST">
+        <div class="form-group">
+          <label for="battery_mah">
+            <span class="label-icon">🔋</span>
+            Battery Capacity
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="battery_mah" name="battery_mah" min="1000" max="10000" placeholder="5000" required />
+            <div class="input-range">1000 - 10000 mAh</div>
+          </div>
+        </div>
 
-    <label for="Memory">Memory (GB):</label>
-    <input type="number" id="Memory" name="Memory" min="1" max="64" required />
+        <div class="form-group">
+          <label for="Memory">
+            <span class="label-icon">🧠</span>
+            RAM Memory
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="Memory" name="Memory" min="1" max="64" placeholder="8" required />
+            <div class="input-range">1 - 64 GB</div>
+          </div>
+        </div>
 
-    <label for="camera_mp">Camera (MP):</label>
-    <input type="number" id="camera_mp" name="camera_mp" min="1" max="200" required />
+        <div class="form-group">
+          <label for="Storage">
+            <span class="label-icon">💾</span>
+            Storage Capacity
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="Storage" name="Storage" min="8" max="1024" placeholder="128" required />
+            <div class="input-range">8 - 1024 GB</div>
+          </div>
+        </div>
 
-    <label for="screen_size_inch">Screen Size (inch):</label>
-    <input type="number" step="0.1" id="screen_size_inch" name="screen_size_inch" min="3" max="10" required />
+        <div class="form-group">
+          <label for="camera_mp">
+            <span class="label-icon">📷</span>
+            Camera Resolution
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="camera_mp" name="camera_mp" min="1" max="200" placeholder="48" required />
+            <div class="input-range">1 - 200 MP</div>
+          </div>
+        </div>
 
-    <label for="Rating">Rating (out of 5):</label>
-    <input type="number" step="0.1" id="Rating" name="Rating" min="0" max="5" required />
+        <div class="form-group">
+          <label for="screen_size_inch">
+            <span class="label-icon">📺</span>
+            Display Size
+          </label>
+          <div class="input-wrapper">
+            <input type="number" step="0.1" id="screen_size_inch" name="screen_size_inch" min="3" max="10" placeholder="6.5" required />
+            <div class="input-range">3 - 10 inches</div>
+          </div>
+        </div>
 
-    <input type="submit" value="Predict Demand" />
-  </form>
+        <div class="form-group">
+          <label for="Rating">
+            <span class="label-icon">⭐</span>
+            User Rating
+          </label>
+          <div class="input-wrapper">
+            <input type="number" step="0.1" id="Rating" name="Rating" min="0" max="5" placeholder="4.5" required />
+            <div class="input-range">0 - 5 stars</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="advertisement_level">
+            <span class="label-icon">📢</span>
+            Marketing Level
+          </label>
+          <div class="input-wrapper">
+            <input type="number" id="advertisement_level" name="advertisement_level" min="1" max="10" placeholder="5" required />
+            <div class="input-range">1 (low) - 10 (high)</div>
+          </div>
+        </div>
+
+        <div class="form-group full output-section">
+          <div class="output-title">► Live Specification Preview</div>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <div class="spec-item-label">Battery</div>
+              <div class="spec-item-value" id="previewBattery">-</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">RAM</div>
+              <div class="spec-item-value" id="previewMemory">-</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">Storage</div>
+              <div class="spec-item-value" id="previewStorage">-</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">Camera</div>
+              <div class="spec-item-value" id="previewCamera">-</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">Screen</div>
+              <div class="spec-item-value" id="previewScreen">-</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-item-label">Rating</div>
+              <div class="spec-item-value" id="previewRating">-</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-button">
+          <span>► ANALYZE & PREDICT</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="tech-corner">SYSTEM READY</div>
+
+  <script>
+    const inputs = {
+      battery_mah: document.getElementById('battery_mah'),
+      Memory: document.getElementById('Memory'),
+      Storage: document.getElementById('Storage'),
+      camera_mp: document.getElementById('camera_mp'),
+      screen_size_inch: document.getElementById('screen_size_inch'),
+      Rating: document.getElementById('Rating'),
+      advertisement_level: document.getElementById('advertisement_level')
+    };
+
+    const previews = {
+      battery_mah: 'previewBattery',
+      Memory: 'previewMemory',
+      Storage: 'previewStorage',
+      camera_mp: 'previewCamera',
+      screen_size_inch: 'previewScreen',
+      Rating: 'previewRating'
+    };
+
+    Object.entries(inputs).forEach(([key, input]) => {
+      input.addEventListener('input', () => {
+        if (previews[key]) {
+          let value = input.value;
+          if (!value) {
+            value = '-';
+          } else {
+            const units = {
+              battery_mah: ' mAh',
+              Memory: ' GB',
+              Storage: ' GB',
+              camera_mp: ' MP',
+              screen_size_inch: '"',
+              Rating: '★'
+            };
+            value = value + (units[key] || '');
+          }
+          document.getElementById(previews[key]).textContent = value;
+        }
+      });
+    });
+  </script>
 </body>
 </html>

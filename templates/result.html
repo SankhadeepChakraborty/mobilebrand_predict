@@ -2,132 +2,583 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>📱 Mobile Demand Prediction Result</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Demand Prediction | Results Analysis</title>
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f9fafa;
-      max-width: 960px;
-      margin: 30px auto;
-      padding: 20px;
-      color: #333;
+      font-family: 'Courier New', monospace;
+      background: #0a0e27;
+      background-image: 
+        linear-gradient(0deg, transparent 24%, rgba(0, 255, 200, 0.05) 25%, rgba(0, 255, 200, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 200, 0.05) 75%, rgba(0, 255, 200, 0.05) 76%, transparent 77%, transparent),
+        linear-gradient(90deg, transparent 24%, rgba(0, 255, 200, 0.05) 25%, rgba(0, 255, 200, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 200, 0.05) 75%, rgba(0, 255, 200, 0.05) 76%, transparent 77%, transparent);
+      background-size: 60px 60px;
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 40px 20px;
     }
 
-    h2 {
-      font-size: 26px;
-      color: #004d40;
-      border-left: 6px solid #26a69a;
-      padding-left: 12px;
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      z-index: 1;
     }
 
-    h3 {
-      font-size: 20px;
-      color: #00796b;
-      margin-top: 30px;
-      border-bottom: 2px solid #80cbc4;
-      padding-bottom: 5px;
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
     }
 
-    .card {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: slideDown 0.6s ease-out;
     }
 
-    .highlight {
-      font-size: 18px;
-      font-weight: bold;
-      color: #00796b;
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    ul {
-      list-style: none;
-      padding-left: 0;
+    .header h1 {
+      font-size: 44px;
+      font-weight: 900;
+      color: #00ffcc;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
     }
 
-    ul li {
-      font-size: 15px;
-      padding: 4px 0;
+    .header p {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 600;
     }
 
-    ul li strong {
-      color: #37474f;
+    .status-banner {
+      background: linear-gradient(90deg, rgba(0, 255, 204, 0.1), rgba(255, 0, 107, 0.05));
+      border-top: 2px solid #00ffcc;
+      border-bottom: 2px solid #ff006b;
+      padding: 15px 20px;
+      margin-bottom: 40px;
+      text-align: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #00ffcc;
+      animation: pulse 2s infinite;
     }
 
-    .plot-grid {
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .prediction-display {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(20, 30, 60, 0.8) 100%);
+      border: 2px solid #1a3a4a;
+      border-top: 2px solid #00ffcc;
+      border-right: 2px solid #ff006b;
+      padding: 25px;
+      box-shadow: 
+        0 0 30px rgba(0, 255, 204, 0.1),
+        inset 0 0 40px rgba(0, 255, 204, 0.05);
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+    }
+
+    .result-card:hover {
+      box-shadow: 
+        0 0 40px rgba(0, 255, 204, 0.2),
+        inset 0 0 60px rgba(0, 255, 204, 0.1),
+        0 0 20px rgba(255, 0, 107, 0.1);
+    }
+
+    .card-label {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .card-value {
+      font-size: 32px;
+      color: #00ffcc;
+      font-weight: 900;
+      text-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+      line-height: 1.2;
+    }
+
+    .card-subtext {
+      font-size: 11px;
+      color: #666;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .input-section {
+      background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(20, 30, 60, 0.8) 100%);
+      border: 2px solid #1a3a4a;
+      border-left: 3px solid #ff006b;
+      border-right: 3px solid #00ffcc;
+      padding: 30px;
+      margin-bottom: 40px;
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+    }
+
+    .section-title {
+      font-size: 13px;
+      color: #00ffcc;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+      font-weight: 700;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      align-items: center;
       gap: 10px;
+    }
+
+    .section-title::before {
+      content: '►';
+      color: #ff006b;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .input-item {
+      background: rgba(0, 255, 204, 0.03);
+      border: 1px solid #1a3a4a;
+      border-left: 3px solid #00ffcc;
+      padding: 12px 15px;
+      transition: all 0.3s ease;
+    }
+
+    .input-item:hover {
+      background: rgba(0, 255, 204, 0.08);
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+    }
+
+    .input-label {
+      font-size: 9px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input-value {
+      font-size: 16px;
+      color: #00ffcc;
+      font-weight: 700;
+    }
+
+    .charts-section {
+      margin-bottom: 40px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
       margin-top: 20px;
     }
 
-    .plot-grid img {
-      width: calc(48% - 4px);
+    .chart-card {
+      background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(20, 30, 60, 0.8) 100%);
+      border: 2px solid #1a3a4a;
+      border-top: 2px solid #00ffcc;
+      border-bottom: 2px solid #ff006b;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+    }
+
+    .chart-card img {
+      width: 100%;
       height: auto;
-      border-radius: 6px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: block;
+      border-radius: 4px;
+      margin-top: 10px;
+      opacity: 0.95;
+      transition: opacity 0.3s ease;
     }
 
-    .plot-grid img:nth-child(5) {
-      width: 100%; /* Full width for last plot */
+    .chart-card:hover img {
+      opacity: 1;
     }
 
-    .back-btn {
-      display: inline-block;
-      margin-top: 30px;
-      padding: 10px 20px;
-      background-color: #00bcd4;
-      color: white;
-      font-weight: bold;
+    .chart-title {
+      font-size: 11px;
+      color: #00ffcc;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 40px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border: 2px solid;
+      border-radius: 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Courier New', monospace;
+      position: relative;
+      overflow: hidden;
       text-decoration: none;
-      border-radius: 6px;
-      transition: background 0.3s;
+      display: inline-block;
     }
 
-    .back-btn:hover {
-      background-color: #008ba3;
+    .btn-primary {
+      background: linear-gradient(135deg, #00ffcc 0%, #00ddaa 100%);
+      color: #0a0e27;
+      border-color: #00ffcc;
+      box-shadow: 0 10px 30px rgba(0, 255, 204, 0.3);
     }
 
-    @media screen and (max-width: 768px) {
-      .plot-grid img {
+    .btn-primary:hover {
+      box-shadow: 
+        0 15px 40px rgba(0, 255, 204, 0.5),
+        0 0 40px rgba(255, 0, 107, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #00ffcc;
+      border-color: #00ffcc;
+      box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 255, 204, 0.1);
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 107, 0.2);
+      transition: left 0.4s ease;
+    }
+
+    .btn:hover::after {
+      left: 100%;
+    }
+
+    .btn-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid #1a3a4a;
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tech-corner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .tech-corner::before {
+      content: '▮ ';
+      color: #00ffcc;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .accuracy-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 255, 204, 0.1);
+      border: 1px solid #1a3a4a;
+      margin-top: 15px;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .accuracy-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ffcc, #00ddaa);
+      box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+      animation: fillBar 1.5s ease-out;
+    }
+
+    @keyframes fillBar {
+      from { width: 0; }
+      to { width: var(--accuracy, 0%); }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
         width: 100%;
+      }
+
+      .prediction-display {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
+  <div class="scanlines"></div>
 
-  <h2>📱 Mobile Demand Prediction Result</h2>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ ANALYSIS COMPLETE</h1>
+      <p>Mobile Demand Prediction Results</p>
+    </div>
 
-  <div class="card">
-    <p class="highlight">{{ prediction_text|safe }}</p>
-    <p>🎯 <strong>Model Accuracy:</strong> {{ accuracy|round(2) }}%</p>
-    <p>🏷️ <strong>Predicted Brand:</strong> {{ brand }}</p>
+    <div class="status-banner">
+      ✓ PREDICTION PROCESSING FINISHED | CONFIDENCE: HIGH | STATUS: READY FOR REVIEW
+    </div>
+
+    <!-- Main Results -->
+    <div class="prediction-display">
+      <div class="result-card">
+        <div class="card-label">🎯 Demand Level</div>
+        <div class="card-value">{{ prediction_text|safe }}</div>
+        <div class="card-subtext">Classification Result</div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-label">📊 Model Accuracy</div>
+        <div class="card-value">{{ accuracy|round(2) }}%</div>
+        <div class="accuracy-bar">
+          <div class="accuracy-fill" style="--accuracy: {{ accuracy|round(2) }}%"></div>
+        </div>
+        <div class="card-subtext">Prediction Confidence</div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-label">🏷️ Predicted Brand</div>
+        <div class="card-value">{{ brand }}</div>
+        <div class="card-subtext">Category Analysis</div>
+      </div>
+    </div>
+
+    <!-- Input Parameters Section -->
+    <div class="input-section">
+      <div class="section-title">Input Parameters Analysis</div>
+      <div class="input-grid">
+        {% for key, value in input_data.items() %}
+          <div class="input-item">
+            <div class="input-label">{{ key.replace("_", " ").capitalize() }}</div>
+            <div class="input-value">{{ value }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      <div class="section-title">Visual Intelligence Dashboard</div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Battery vs Storage Relationship</div>
+          <img src="{{ url_for('static', filename='plots/plot1.png') }}" alt="Battery vs Storage Analysis" />
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Marketing vs Rating Impact</div>
+          <img src="{{ url_for('static', filename='plots/plot2.png') }}" alt="Advertisement vs Rating Analysis" />
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Price Demand Distribution</div>
+          <img src="{{ url_for('static', filename='plots/plot3.png') }}" alt="Price by Demand Analysis" />
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Brand-wise Demand Metrics</div>
+          <img src="{{ url_for('static', filename='plots/plot4.png') }}" alt="Brand-wise Demand Analysis" />
+        </div>
+
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <div class="chart-title">Overall Demand Distribution</div>
+          <img src="{{ url_for('static', filename='plots/plot5.png') }}" alt="Overall Demand Plot" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <a href="/" class="btn btn-primary">
+        <span class="btn-text">► NEW PREDICTION</span>
+      </a>
+      <a href="/" class="btn btn-secondary">
+        <span class="btn-text">◄ BACK TO FORM</span>
+      </a>
+    </div>
+
+    <div class="footer">
+      Advanced Machine Learning Analysis System | Data Processing Complete
+    </div>
   </div>
 
-  <h3>📥 Your Input</h3>
-  <div class="card">
-    <ul>
-      {% for key, value in input_data.items() %}
-        <li><strong>{{ key.replace("_", " ").capitalize() }}:</strong> {{ value }}</li>
-      {% endfor %}
-    </ul>
-  </div>
+  <div class="tech-corner">SYSTEM READY</div>
 
-  <h3>📊 Visual Insights</h3>
-  <div class="plot-grid">
-    <img src="{{ url_for('static', filename='plots/plot1.png') }}" alt="Battery vs Storage" />
-    <img src="{{ url_for('static', filename='plots/plot2.png') }}" alt="Advertisement vs Rating" />
-    <img src="{{ url_for('static', filename='plots/plot3.png') }}" alt="Price by Demand" />
-    
-    <img src="{{ url_for('static', filename='plots/plot5.png') }}" alt="Overall Demand Plot" />
-    <img src="{{ url_for('static', filename='plots/plot4.png') }}" alt="Brand-wise Demand" />
-  </div>
+  <script>
+    window.addEventListener('load', () => {
+      const accuracyFill = document.querySelector('.accuracy-fill');
+      if (accuracyFill) {
+        accuracyFill.style.animation = 'fillBar 1.5s ease-out forwards';
+      }
+    });
 
-  <a class="back-btn" href="/">🔙 Try Another Prediction</a>
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('div');
+        ripple.style.position = 'absolute';
+        ripple.style.width = '20px';
+        ripple.style.height = '20px';
+        ripple.style.background = 'rgba(0, 255, 204, 0.5)';
+        ripple.style.borderRadius = '50%';
+        ripple.style.pointerEvents = 'none';
+        ripple.style.animation = 'rippleEffect 0.6s ease-out';
+        
+        const rect = this.getBoundingClientRect();
+        ripple.style.left = (e.clientX - rect.left) + 'px';
+        ripple.style.top = (e.clientY - rect.top) + 'px';
+        
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
 
-</body>  
-</html> 
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes rippleEffect {
+        to {
+          width: 300px;
+          height: 300px;
+          opacity: 0;
+          transform: translate(-50%, -50%);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
